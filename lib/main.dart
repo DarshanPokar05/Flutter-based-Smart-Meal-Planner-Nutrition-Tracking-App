@@ -14,8 +14,10 @@ void main() async {
   // Offline-first: Initialize Hive local storage before app starts
   // All meal data is stored locally and persists across app restarts
   await Hive.initFlutter();
-  Hive.registerAdapter(MealAdapter());
-  Hive.registerAdapter(NutritionGoalAdapter());
+
+  // Guard registration so hot-restart doesn't throw duplicate adapter error
+  if (!Hive.isAdapterRegistered(0)) Hive.registerAdapter(MealAdapter());
+  if (!Hive.isAdapterRegistered(1)) Hive.registerAdapter(NutritionGoalAdapter());
 
   final mealBox = await Hive.openBox<Meal>('meals');
   final goalBox = await Hive.openBox<NutritionGoal>('goals');

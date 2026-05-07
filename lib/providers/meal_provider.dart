@@ -33,12 +33,14 @@ class MealProvider extends ChangeNotifier {
   // Add a meal
   Future<void> addMeal(Meal meal) async {
     await _mealBox.put(meal.id, meal);
+    await _mealBox.flush(); // ensure written to disk
     notifyListeners();
   }
 
   // Delete a meal
   Future<void> deleteMeal(String id) async {
     await _mealBox.delete(id);
+    await _mealBox.flush(); // ensure written to disk
     notifyListeners();
   }
 
@@ -106,6 +108,7 @@ class MealProvider extends ChangeNotifier {
     } else {
       await _goalBox.putAt(0, goal);
     }
+    await _goalBox.flush(); // ensure written to disk
     notifyListeners();
   }
 
