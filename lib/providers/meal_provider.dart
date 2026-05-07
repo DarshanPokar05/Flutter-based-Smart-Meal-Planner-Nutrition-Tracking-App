@@ -74,6 +74,24 @@ class MealProvider extends ChangeNotifier {
     return data;
   }
 
+  // Returns 'under', 'on_track', or 'over'
+  String get calorieStatus {
+    final consumed = todayTotals['calories']!;
+    final target = goal.targetCalories;
+    if (consumed < target * 0.8) return 'under';
+    if (consumed > target) return 'over';
+    return 'on_track';
+  }
+
+  // Group today's meals by meal type
+  Map<String, List<Meal>> get todayMealsByType {
+    final grouped = <String, List<Meal>>{};
+    for (final meal in todayMeals) {
+      grouped.putIfAbsent(meal.mealType, () => []).add(meal);
+    }
+    return grouped;
+  }
+
   // Goal management
   NutritionGoal get goal {
     if (_goalBox.isEmpty) {
