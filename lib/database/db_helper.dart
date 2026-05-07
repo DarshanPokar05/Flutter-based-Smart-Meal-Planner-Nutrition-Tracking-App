@@ -1,142 +1,106 @@
-import 'package:path/path.dart';
-import 'package:path_provider/path_provider.dart';
-import 'package:sqflite/sqflite.dart';
+import 'dart:convert';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../models/meal.dart';
 
+// Storage helper using SharedPreferences + JSON
+// Works on Android, iOS, Web, Windows, macOS, Linux
 class DBHelper {
-  static Database? _db;
-
-  // Singleton — open once and reuse
-  static Future<Database> get database async {
-    _db ??= await _initDB();
-    return _db!;
-  }
-
-  static Future<Database> _initDB() async {
-    final dir = await getApplicationDocumentsDirectory();
-    final path = join(dir.path, 'meal_planner.db');
-    return openDatabase(
-      path,
-      version: 1,
-      onCreate: _createTables,
-    );
-  }
-
-  static Future<void> _createTables(Database db, int version) async {
-    // Users table
-    await db.execute('''
-      CREATE TABLE users (
-        id       INTEGER PRIMARY KEY AUTOINCREMENT,
-        username TEXT    UNIQUE NOT NULL,
-        password TEXT    NOT NULL
-      )
-    ''');
-
-    // Meals table
-    await db.execute('''
-      CREATE TABLE meals (
-        id        TEXT    PRIMARY KEY,
-        user_id   INTEGER NOT NULL,
-        meal_type TEXT    NOT NULL,
-        food_name TEXT    NOT NULL,
-        quantity  REAL    NOT NULL,
-        calories  REAL    NOT NULL,
-        protein   REAL    NOT NULL,
-        carbs     REAL    NOT NULL,
-        fats      REAL    NOT NULL,
-        date      TEXT    NOT NULL
-      )
-    ''');
-
-    // Goals table (one row per user)
-    await db.execute('''
-      CREATE TABLE goals (
-        id               INTEGER PRIMARY KEY AUTOINCREMENT,
-        user_id          INTEGER UNIQUE NOT NULL,
-        target_calories  REAL NOT NULL,
-        target_protein   REAL NOT NULL,
-        target_carbs     REAL NOT NULL,
-        target_fats      REAL NOT NULL
-      )
-    ''');
-  }
-
   // ─── User operations ──────────────────────────────────────────────────────
 
-  static Future<int?> registerUser(String username, String password) async {
-    final db = await database;
-    try {
-      return await db.insert('users', {
-        'username': username.trim(),
-        'password': password,
-      });
-    } catch (_) {
-      return null; // username already taken
-    }
+  static Future<List<Map<String, dynamic>>> _getUsers() async {
+    final prefs = await SharedPreferences.getInstance();
+    final raw = prefs.getString('users') ?? '[]';
+    final list = jsonDecode(raw) as List<dynamic>;
+    return list.cast<Map<String, dynamic>>();
   }
 
+  static Future<void> _saveUsers(List<Map<String, dynamic>> users) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('users', jsonEncode(users));
+  }
+
+  // Returns user id on success, null if username already taken
+  static Future<int?> registerUser(String username, String password) async {
+    final users = await _getUsers();
+
+    // Check duplicate username (case-insensitive)
+    final exists = users.any(
+        (u) => (u['username'] as String).toLowerCase() == username.trim().toLowerCase());
+    if (exists) return null;
+
+    final id = DateTime.now().millisecondsSinceEpoch;
+    users.add({'id': id, 'username': username.trim(), 'password': password});
+    await _saveUsers(users);
+    return id;
+  }
+
+  // Returns user map on success, null on wrong credentials
   static Future<Map<String, dynamic>?> loginUser(
       String username, String password) async {
-    final db = await database;
-    final rows = await db.query(
-      'users',
-      where: 'username = ? AND password = ?',
-      whereArgs: [username.trim(), password],
-    );
-    return rows.isNotEmpty ? rows.first : null;
+    final users = await _getUsers();
+    for (final u in users) {
+      if ((u['username'] as String).toLowerCase() ==
+              username.trim().toLowerCase() &&
+          u['password'] == password) {
+        return u;
+      }
+    }
+    return null;
   }
 
   // ─── Meal operations ──────────────────────────────────────────────────────
 
+  static String _mealKey(int userId) => 'meals_$userId';
+
+  static Future<List<Map<String, dynamic>>> _getMealMaps(int userId) async {
+    final prefs = await SharedPreferences.getInstance();
+    final raw = prefs.getString(_mealKey(userId)) ?? '[]';
+    final list = jsonDecode(raw) as List<dynamic>;
+    return list.cast<Map<String, dynamic>>();
+  }
+
+  static Future<void> _saveMealMaps(
+      int userId, List<Map<String, dynamic>> meals) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_mealKey(userId), jsonEncode(meals));
+  }
+
   static Future<void> insertMeal(Meal meal, int userId) async {
-    final db = await database;
-    await db.insert(
-      'meals',
-      meal.toMap(userId),
-      conflictAlgorithm: ConflictAlgorithm.replace,
-    );
+    final meals = await _getMealMaps(userId);
+    meals.removeWhere((m) => m['id'] == meal.id); // update if exists
+    meals.add(meal.toJson());
+    await _saveMealMaps(userId, meals);
   }
 
-  static Future<void> deleteMeal(String id) async {
-    final db = await database;
-    await db.delete('meals', where: 'id = ?', whereArgs: [id]);
+  static Future<void> deleteMeal(String id, int userId) async {
+    final meals = await _getMealMaps(userId);
+    meals.removeWhere((m) => m['id'] == id);
+    await _saveMealMaps(userId, meals);
   }
 
-  // Fetch meals for a specific date (matches YYYY-MM-DD prefix)
-  static Future<List<Meal>> getMealsForDate(int userId, DateTime date) async {
-    final db = await database;
-    final y = date.year;
-    final m = date.month.toString().padLeft(2, '0');
-    final d = date.day.toString().padLeft(2, '0');
-    final prefix = '$y-$m-$d';
-
-    final rows = await db.query(
-      'meals',
-      where: 'user_id = ? AND date LIKE ?',
-      whereArgs: [userId, '$prefix%'],
-      orderBy: 'date ASC',
-    );
-    return rows.map((r) => Meal.fromMap(r)).toList();
+  static Future<List<Meal>> getMealsForDate(
+      int userId, DateTime date) async {
+    final mealMaps = await _getMealMaps(userId);
+    return mealMaps
+        .map((m) => Meal.fromJson(m))
+        .where((m) =>
+            m.date.year == date.year &&
+            m.date.month == date.month &&
+            m.date.day == date.day)
+        .toList();
   }
 
   // ─── Goal operations ──────────────────────────────────────────────────────
 
   static Future<NutritionGoal?> getGoal(int userId) async {
-    final db = await database;
-    final rows = await db.query(
-      'goals',
-      where: 'user_id = ?',
-      whereArgs: [userId],
-    );
-    return rows.isNotEmpty ? NutritionGoal.fromMap(rows.first) : null;
+    final prefs = await SharedPreferences.getInstance();
+    final raw = prefs.getString('goal_$userId');
+    if (raw == null) return null;
+    return NutritionGoal.fromJson(jsonDecode(raw) as Map<String, dynamic>);
   }
 
   static Future<void> saveGoal(int userId, NutritionGoal goal) async {
-    final db = await database;
-    await db.insert(
-      'goals',
-      goal.toMap(userId),
-      conflictAlgorithm: ConflictAlgorithm.replace,
-    );
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('goal_$userId', jsonEncode(goal.toJson()));
   }
 }

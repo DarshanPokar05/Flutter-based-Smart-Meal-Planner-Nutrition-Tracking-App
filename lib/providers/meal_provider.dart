@@ -68,7 +68,7 @@ class MealProvider extends ChangeNotifier {
   }
 
   Future<void> deleteMeal(String id) async {
-    await DBHelper.deleteMeal(id);
+    await DBHelper.deleteMeal(id, _userId);
     await _loadMealsForDate();
     await _loadWeeklyData();
     notifyListeners();

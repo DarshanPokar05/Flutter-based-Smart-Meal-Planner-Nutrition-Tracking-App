@@ -1,4 +1,4 @@
-// Clean model classes — no Hive, no code generation needed
+// Clean model classes — works on ALL platforms (web, Android, iOS, desktop)
 
 class Meal {
   final String id;
@@ -23,11 +23,10 @@ class Meal {
     required this.date,
   });
 
-  Map<String, dynamic> toMap(int userId) => {
+  Map<String, dynamic> toJson() => {
         'id': id,
-        'user_id': userId,
-        'meal_type': mealType,
-        'food_name': foodName,
+        'mealType': mealType,
+        'foodName': foodName,
         'quantity': quantity,
         'calories': calories,
         'protein': protein,
@@ -36,16 +35,16 @@ class Meal {
         'date': date.toIso8601String(),
       };
 
-  factory Meal.fromMap(Map<String, dynamic> map) => Meal(
-        id: map['id'] as String,
-        mealType: map['meal_type'] as String,
-        foodName: map['food_name'] as String,
-        quantity: (map['quantity'] as num).toDouble(),
-        calories: (map['calories'] as num).toDouble(),
-        protein: (map['protein'] as num).toDouble(),
-        carbs: (map['carbs'] as num).toDouble(),
-        fats: (map['fats'] as num).toDouble(),
-        date: DateTime.parse(map['date'] as String),
+  factory Meal.fromJson(Map<String, dynamic> json) => Meal(
+        id: json['id'] as String,
+        mealType: json['mealType'] as String,
+        foodName: json['foodName'] as String,
+        quantity: (json['quantity'] as num).toDouble(),
+        calories: (json['calories'] as num).toDouble(),
+        protein: (json['protein'] as num).toDouble(),
+        carbs: (json['carbs'] as num).toDouble(),
+        fats: (json['fats'] as num).toDouble(),
+        date: DateTime.parse(json['date'] as String),
       );
 }
 
@@ -62,20 +61,19 @@ class NutritionGoal {
     this.targetFats = 65,
   });
 
-  factory NutritionGoal.fromMap(Map<String, dynamic> map) => NutritionGoal(
-        targetCalories: (map['target_calories'] as num).toDouble(),
-        targetProtein: (map['target_protein'] as num).toDouble(),
-        targetCarbs: (map['target_carbs'] as num).toDouble(),
-        targetFats: (map['target_fats'] as num).toDouble(),
-      );
-
-  Map<String, dynamic> toMap(int userId) => {
-        'user_id': userId,
-        'target_calories': targetCalories,
-        'target_protein': targetProtein,
-        'target_carbs': targetCarbs,
-        'target_fats': targetFats,
+  Map<String, dynamic> toJson() => {
+        'targetCalories': targetCalories,
+        'targetProtein': targetProtein,
+        'targetCarbs': targetCarbs,
+        'targetFats': targetFats,
       };
+
+  factory NutritionGoal.fromJson(Map<String, dynamic> json) => NutritionGoal(
+        targetCalories: (json['targetCalories'] as num).toDouble(),
+        targetProtein: (json['targetProtein'] as num).toDouble(),
+        targetCarbs: (json['targetCarbs'] as num).toDouble(),
+        targetFats: (json['targetFats'] as num).toDouble(),
+      );
 }
 
 class AppUser {
