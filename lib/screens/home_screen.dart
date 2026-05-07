@@ -54,6 +54,25 @@ class HomeScreen extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
+          // Offline storage indicator
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            margin: const EdgeInsets.only(bottom: 12),
+            decoration: BoxDecoration(
+              color: Colors.green.shade50,
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(color: Colors.green.shade200),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(Icons.offline_bolt, color: Colors.green.shade700, size: 16),
+                const SizedBox(width: 6),
+                Text('Data saved offline', style: TextStyle(fontSize: 12, color: Colors.green.shade700)),
+              ],
+            ),
+          ),
+
           // Date header
           Center(
             child: Text(

@@ -11,7 +11,8 @@ import 'screens/food_search_screen.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  // Initialize Hive local storage
+  // Offline-first: Initialize Hive local storage before app starts
+  // All meal data is stored locally and persists across app restarts
   await Hive.initFlutter();
   Hive.registerAdapter(MealAdapter());
   Hive.registerAdapter(NutritionGoalAdapter());
