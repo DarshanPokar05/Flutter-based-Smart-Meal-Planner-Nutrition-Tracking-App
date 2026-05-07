@@ -24,6 +24,19 @@ class HomeScreen extends StatelessWidget {
         foregroundColor: Colors.white,
         elevation: 0,
         actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: 4),
+            child: Center(
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                decoration: BoxDecoration(
+                  color: Colors.white24,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Text('${meals.length} meals', style: const TextStyle(fontSize: 12, color: Colors.white)),
+              ),
+            ),
+          ),
           IconButton(
             icon: const Icon(Icons.calendar_today),
             onPressed: () async {
