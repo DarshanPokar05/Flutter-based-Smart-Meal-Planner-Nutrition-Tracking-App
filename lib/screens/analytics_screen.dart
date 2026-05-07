@@ -10,7 +10,7 @@ class AnalyticsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<MealProvider>();
-    final weeklyData = provider.getWeeklyData();
+    final weeklyData = provider.weeklyData;
     final goal = provider.goal;
     final todayTotals = provider.todayTotals;
     final achievementPct = ((todayTotals['calories']! / goal.targetCalories) * 100).clamp(0.0, 100.0);

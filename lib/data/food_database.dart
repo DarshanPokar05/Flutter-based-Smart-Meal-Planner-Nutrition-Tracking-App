@@ -20,8 +20,6 @@ class FoodItem {
 final List<FoodItem> foodDatabase = [
   FoodItem(name: 'Rice (cooked)', caloriesPer100g: 130, proteinPer100g: 2.7, carbsPer100g: 28, fatsPer100g: 0.3),
   FoodItem(name: 'Roti / Chapati', caloriesPer100g: 297, proteinPer100g: 9.0, carbsPer100g: 52, fatsPer100g: 6.0),
-  FoodItem(name: 'Chicken Breast', caloriesPer100g: 165, proteinPer100g: 31, carbsPer100g: 0.0, fatsPer100g: 3.6),
-  FoodItem(name: 'Egg (boiled)', caloriesPer100g: 155, proteinPer100g: 13, carbsPer100g: 1.1, fatsPer100g: 11),
   FoodItem(name: 'Milk (whole)', caloriesPer100g: 61, proteinPer100g: 3.2, carbsPer100g: 4.8, fatsPer100g: 3.3),
   FoodItem(name: 'Banana', caloriesPer100g: 89, proteinPer100g: 1.1, carbsPer100g: 23, fatsPer100g: 0.3),
   FoodItem(name: 'Apple', caloriesPer100g: 52, proteinPer100g: 0.3, carbsPer100g: 14, fatsPer100g: 0.2),
@@ -34,7 +32,6 @@ final List<FoodItem> foodDatabase = [
   FoodItem(name: 'Peanut Butter', caloriesPer100g: 588, proteinPer100g: 25, carbsPer100g: 20, fatsPer100g: 50),
   FoodItem(name: 'Orange', caloriesPer100g: 47, proteinPer100g: 0.9, carbsPer100g: 12, fatsPer100g: 0.1),
   FoodItem(name: 'Almonds', caloriesPer100g: 579, proteinPer100g: 21, carbsPer100g: 22, fatsPer100g: 50),
-  FoodItem(name: 'Fish (salmon)', caloriesPer100g: 208, proteinPer100g: 20, carbsPer100g: 0.0, fatsPer100g: 13),
   FoodItem(name: 'Spinach', caloriesPer100g: 23, proteinPer100g: 2.9, carbsPer100g: 3.6, fatsPer100g: 0.4),
   FoodItem(name: 'Tomato', caloriesPer100g: 18, proteinPer100g: 0.9, carbsPer100g: 3.9, fatsPer100g: 0.2),
   FoodItem(name: 'Samosa', caloriesPer100g: 262, proteinPer100g: 4.5, carbsPer100g: 28, fatsPer100g: 15),
